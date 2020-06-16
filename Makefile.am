@@ -4,6 +4,7 @@ EXTRA_DIST =
 bin_PROGRAMS = pgpdump
 pgpdump_SOURCES = \
 	src/buffer.c \
+	src/export.c \
 	src/keys.c \
 	src/packet.c \
 	src/pgpdump.c \
