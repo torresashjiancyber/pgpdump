@@ -4,11 +4,15 @@
 
 #include "pgpdump.h"
 
+#define MAX_SIG_RECURSION_DEPTH 10
+
 private void hash2(void);
 private void signature_multi_precision_integer(int, int);
 private void signature_type(int);
 private void new_Signature_Packet(int);
 private void old_Signature_Packet(int);
+
+private int signature_recursion_depth = 0;
 
 private void
 hash2(void)
@@ -123,6 +127,14 @@ Signature_Packet(int len)
 {
 	int ver;
 
+	signature_recursion_depth++;
+	if (signature_recursion_depth > MAX_SIG_RECURSION_DEPTH) {
+		printf("\tError: Maximum signature recursion depth (%d) exceeded\n", MAX_SIG_RECURSION_DEPTH);
+		skip(len);
+		signature_recursion_depth--;
+		return;
+	}
+
 	ver = Getc();
 	printf("\tVer %d - ", ver);
 	switch (ver) {
@@ -140,6 +152,7 @@ Signature_Packet(int len)
 		skip(len - 1);
 		break;
 	}
+	signature_recursion_depth--;
 }
 
 private void
