@@ -1,8 +1,8 @@
 # Makefile for RISC OS pgpdump
 
 PGPDUMP=pgpdump-0/20
-ZLIB=^.zlib-1/1/4
-LIBBZIP2=^.bzip2-1/0/2
+ZLIB=^.zlib-1/3/1
+LIBBZIP2=^.bzip2-1/0/8
 
 CC=cc
 LINK=link

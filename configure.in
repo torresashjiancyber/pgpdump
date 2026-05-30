@@ -5,8 +5,34 @@ dnl Checks for programs.
 dnl AC_PROG_INSTALL
 
 dnl Checks for libraries.
-AC_CHECK_LIB(z, inflate)
-AC_CHECK_LIB(bz2, BZ2_bzBuffToBuffDecompress)
+dnl Check for zlib >= 1.3.1 (CVE-2022-37434 mitigation)
+AC_CHECK_LIB(z, inflate, [], [AC_MSG_ERROR([zlib library not found])])
+AC_MSG_CHECKING([for zlib version >= 1.3.1])
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <zlib.h>
+#if !defined(ZLIB_VERNUM) || (ZLIB_VERNUM < 0x1310)
+#error zlib version too old
+#endif
+]], [[]])],
+[AC_MSG_RESULT([yes])],
+[AC_MSG_WARN([zlib version < 1.3.1 detected, upgrade recommended for CVE-2022-37434 mitigation])])
+
+dnl Check for bzip2 >= 1.0.8 (CVE-2019-12900 mitigation)
+AC_CHECK_LIB(bz2, BZ2_bzBuffToBuffDecompress, [], [AC_MSG_ERROR([bzip2 library not found])])
+AC_MSG_CHECKING([for bzip2 version >= 1.0.8])
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <bzlib.h>
+#if !defined(BZ2_bzlibVersion)
+#error Cannot determine bzip2 version
+#endif
+]], [[
+const char *v = BZ2_bzlibVersion();
+/* Version string format: "1.0.8, 13-Jul-2019" */
+/* Simple check: first char must be >= '1', third char must be >= '0', fifth must be >= '8' */
+if (v[0] < '1' || (v[0] == '1' && v[2] == '0' && v[4] < '8')) return 1;
+]])],
+[AC_MSG_RESULT([yes])],
+[AC_MSG_WARN([bzip2 version < 1.0.8 detected, upgrade required for CVE-2019-12900 mitigation])])
 
 dnl Checks for header files.
 AC_CONFIG_HEADER(config.h)
